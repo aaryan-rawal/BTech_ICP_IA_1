@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "GitHub Portfolio Generator API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "jobId", "value": "" },
+    { "key": "slug", "value": "octocat" },
+    { "key": "portfolioId", "value": "" },
+    { "key": "templateId", "value": "minimal" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Demo Creator\",\n  \"email\": \"creator1@demo.com\",\n  \"password\": \"Creator@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator1@demo.com\",\n  \"password\": \"Creator@123\"\n}" }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generation",
+      "item": [
+        {
+          "name": "Start generation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/generations",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"octocat\"\n}" }
+          }
+        },
+        {
+          "name": "Generation SSE stream",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/generations/{{jobId}}/stream"
+          }
+        },
+        {
+          "name": "Unsaved preview",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/preview",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"octocat\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creator portfolio",
+      "item": [
+        {
+          "name": "Get my portfolio",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/portfolios/me"
+          }
+        },
+        {
+          "name": "Update my portfolio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/portfolios/me",
+            "body": { "mode": "raw", "raw": "{\n  \"headline\": {\n    \"value\": \"Software engineer\",\n    \"isEdited\": true\n  },\n  \"templateId\": \"bento\",\n  \"theme\": {\n    \"accent\": \"#A3E635\",\n    \"mode\": \"dark\",\n    \"fontPair\": \"inter-space\"\n  }\n}" }
+          }
+        },
+        {
+          "name": "Update portfolio by id (owner only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/portfolios/{{portfolioId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"headline\": \"Updated headline\"\n}" }
+          }
+        },
+        {
+          "name": "Sync portfolio",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/portfolios/me/sync"
+          }
+        },
+        {
+          "name": "Publish portfolio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/portfolios/me/publish",
+            "body": { "mode": "raw", "raw": "{\n  \"slug\": \"octocat\"\n}" }
+          }
+        },
+        {
+          "name": "Unpublish portfolio",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/portfolios/me/unpublish"
+          }
+        },
+        {
+          "name": "Creator analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/portfolios/me/analytics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Get public portfolio",
+          "request": { "method": "GET", "url": "{{baseUrl}}/public/portfolios/{{slug}}" }
+        },
+        {
+          "name": "Download resume",
+          "request": { "method": "GET", "url": "{{baseUrl}}/public/portfolios/{{slug}}/resume.pdf" }
+        },
+        {
+          "name": "Track project click",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/public/portfolios/{{slug}}/events",
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"PROJECT_CLICK\",\n  \"projectId\": 1,\n  \"referrer\": \"demo\"\n}" }
+          }
+        },
+        {
+          "name": "Template list",
+          "request": { "method": "GET", "url": "{{baseUrl}}/templates" }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Platform stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "GitHub quota",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/quota"
+          }
+        },
+        {
+          "name": "Generation logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/generations?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/users?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Manageable templates",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/templates"
+          }
+        },
+        {
+          "name": "Update template",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/templates/{{templateId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" }
+          }
+        },
+        {
+          "name": "Take down portfolio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/portfolios/{{portfolioId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"TAKEDOWN\",\n  \"reason\": \"Abuse or invalid public content\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
